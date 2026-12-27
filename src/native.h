@@ -879,8 +879,7 @@ static void nat_flt_rows(ui_t *u, native_t *n, const nview_t *v, int foot, int *
     int num, sel;
     n->vp_y0 = 0; n->vp_y1 = foot;
     for (int s = 1; s < FLT_END; s++) {
-        int y = 6 + (s - 1) * rh + (rh - h) / 2, cnt = nat_flt_count(v, s), set = 0, chosen = -1;
-        for (int i = 0; i < cnt; i++) { nat_flt_get(v, s, i, lab, &num, &sel, key); if (sel) chosen = i; }
+        int y = 6 + (s - 1) * rh + (rh - h) / 2, cnt = nat_flt_count(v, s), set = 0;
         set = s == FLT_TYPE ? v->kind != 0 : s == FLT_STYLE ? v->style[0] != 0 : s == FLT_TAG ? v->tag[0] != 0 : s == FLT_DEV ? v->dev[0] != 0 :
               s == FLT_SOURCE ? v->srcf != 0 : s == FLT_LETTER ? v->azf != 0 : 0;
         ui_text(u, 24, y + (h - FS_SMALL) / 2 - 1, FS_SMALL, 1, set ? C_INK : C_MUTED, NAT_FLT[s], 150, 0);
@@ -906,10 +905,11 @@ static void nat_flt_rows(ui_t *u, native_t *n, const nview_t *v, int foot, int *
             int left = x1 - x0 - nat_flt_width(u, more, -1, pad);
             memset(in, 0, (size_t)cnt);
             shown = 0;
-            for (int pass = 0; pass < 2; pass++)   /* the "any" pill and the chosen one first, then the rest in order while there is room */
+            for (int pass = 0; pass < 2; pass++)   /* the "any" pill and the chosen ones first, then the rest in order while there is room */
                 for (int i = 0; i < cnt; i++) {
-                    if (in[i] || (!pass && i != chosen && !(i == 0 && s != FLT_TAG))) continue;
+                    if (in[i]) continue;
                     nat_flt_get(v, s, i, lab, &num, &sel, key);
+                    if (!pass && !sel && !(i == 0 && s != FLT_TAG)) continue;
                     int w = nat_flt_width(u, lab, num, pad) + gap;
                     if (w > left) { if (pass) break; continue; }
                     left -= w; in[i] = 1; shown++;

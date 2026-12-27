@@ -62,10 +62,10 @@ typedef struct {
     struct { int n, state; char title[72], by[100], ver[40], text[600], link[200], note[200]; } app;   /* a listed app or controller script is open (n: its row, 1-based; 0 none) */   /* the restart question: the queued changes, where installs go, whether that can be changed */
     int kind_n[7];   /* counts per kind (the pads; [0] is all) */
     int sort;        /* 0 last updated, 1 newest, 2 downloads, 3 name (the engine's order) */
-    char query[64], style[32], tag[40];
+    char query[64], style[256], tag[320];
     struct { char label[48]; int count; int on; } styles[NV_CHIPS]; int nstyles;
     struct { char label[48]; int count; int on; } tags[NV_CHIPS]; int ntags;
-    char dev[32];    /* the developer chosen, "" everyone */
+    char dev[320];   /* the developers chosen, in one line; "" everyone */
     int flt, nflt;   /* the filter sheet (0: closed, FLT_ALL, or the section whose full list shows); how many filters are on (the order and the search are not counted) */
     struct { char label[32]; int count, on; } devs[NV_DEVS]; int ndevs, devs_all;   /* filled while the sheet shows them; devs_all: everyone's plugins */
     int total;       /* plugins in the list */

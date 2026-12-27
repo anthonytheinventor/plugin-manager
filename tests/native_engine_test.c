@@ -112,7 +112,13 @@ int main(void) {
         CHECK(V.flt == FLT_ALL && !V.dev[0], "every filter again (%d)", V.flt);
         mgr_set_param(M, "flt_sec5", "1"); mgr_set_param(M, "flt_sec5", "0"); usleep(300000); draw(NULL);
         CHECK(tap_key("dev_set3") == 0, "pick in the list"); draw(NULL);
-        CHECK(V.flt == FLT_ALL && V.dev[0] && V.modal == MODAL_FILTER, "a pick returns to every filter (%d '%s')", V.flt, V.dev);
+        CHECK(V.flt == FLT_DEV && V.dev[0] && !strchr(V.dev, ',') && V.modal == MODAL_FILTER, "a pick stays in the list (%d '%s')", V.flt, V.dev);
+        CHECK(tap_key("dev_set2") == 0, "pick a second"); draw(NULL);
+        CHECK(strchr(V.dev, ',') != NULL, "two developers chosen ('%s')", V.dev);
+        CHECK(tap_key("dev_set2") == 0, "tap the second again"); draw(NULL);
+        CHECK(V.dev[0] && !strchr(V.dev, ','), "only the first is left ('%s')", V.dev);
+        mgr_set_param(M, "flt_back", "1"); mgr_set_param(M, "flt_back", "0"); usleep(300000); draw(NULL);
+        CHECK(V.flt == FLT_ALL, "back to every filter (%d)", V.flt);
         mgr_set_param(M, "dev_set0", "1"); mgr_set_param(M, "dev_set0", "0"); usleep(300000); draw(NULL);
     }
     {

@@ -54,5 +54,31 @@ rm -f "$W/page/open"
 i=0; while kill -0 $hb 2>/dev/null && [ $i -lt 40 ]; do sleep 0.1; i=$((i+1)); done
 check "heartbeat: ends after EXIT" '! kill -0 $hb 2>/dev/null'
 check "heartbeat: the file stays gone" '[ ! -e "$W/page/open" ]'
+# 6. MPC restarted by something else: the loop ends and takes the file with it, so the new MPC does not come up under the page
+ends() { i=0; while kill -0 "$1" 2>/dev/null && [ $i -lt "$2" ]; do sleep 0.1; i=$((i+1)); done; ! kill -0 "$1" 2>/dev/null; }
+opened() { i=0; while [ ! -e "$W/page/open" ] && [ $i -lt 20 ]; do sleep 0.1; i=$((i+1)); done; sleep 0.3; }
+sleep 30 & old=$!; echo "$old" > "$W/page/swap"
+sh "$W/app/pm-screen.sh" swap 2>/dev/null & hb=$!; opened
+kill $old; wait $old 2>/dev/null
+check "MPC restarted: the loop ends" 'ends $hb 40'
+check "MPC restarted: the file is gone" '[ ! -e "$W/page/open" ]'
+# 7. restarted by the Manager's own apply.sh: the loop stays, and takes up the new MPC
+unset PM_NO_APPLY_CHECK
+mark="swaptest-$$"; export PM_APPLY_PAT="$mark/apply\.sh"   # this run's own: the sections of tests/run_parallel.sh run at once
+sleep 30 & old=$!; echo "$old" > "$W/page/swap"
+sh "$W/app/pm-screen.sh" swap 2>/dev/null & hb=$!; opened
+sh -c 'sleep 30; :' "$mark/apply.sh" & ap=$!
+kill $old; wait $old 2>/dev/null; sleep 2.5
+check "APPLY: the page stays while MPC is down" 'kill -0 $hb && [ -e "$W/page/open" ]'
+kill $ap; wait $ap 2>/dev/null; sleep 30 & next=$!; echo "$next" > "$W/page/swap"; sleep 2.5
+check "APPLY: the page stays on the new MPC" 'kill -0 $hb && [ -e "$W/page/open" ]'
+kill $next; wait $next 2>/dev/null
+check "APPLY: a later restart by something else ends it" 'ends $hb 40'
+# 8. an APPLY that leaves no shim behind: the loop gives up
+sleep 30 & old=$!; echo "$old" > "$W/page/swap"
+PM_SHIM_WAIT=3 sh "$W/app/pm-screen.sh" swap 2>/dev/null & hb=$!; opened
+sh -c 'sleep 30; :' "$mark/apply.sh" & ap=$!
+kill $old; wait $old 2>/dev/null; sleep 1.5; kill $ap; wait $ap 2>/dev/null
+check "APPLY without a shim: the loop gives up" 'ends $hb 80'
 [ $fail = 0 ] && echo "swap_script_test OK"
 exit $fail

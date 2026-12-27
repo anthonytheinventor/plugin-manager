@@ -4,7 +4,8 @@
 #   pm-screen.sh        check that the Manager's daemon runs, then start the next one in a unit of its own (openmpc-pm-screen: one at a time).
 #                       If this MPC has the display swap (the shim's dispswap.c wrote <dir>/swap with MPC's pid), MPC is not stopped: the
 #                       unit openmpc-pm-swap only keeps <dir>/open fresh and the shim shows the page over MPC's screen
-#   pm-screen.sh swap   keep <dir>/open fresh, once a second, until the file is gone (EXIT on the page removes it); then remove it for good
+#   pm-screen.sh swap   keep <dir>/open fresh, once a second, until the file is gone (EXIT on the page removes it) or that MPC was restarted
+#                       by something other than the Manager; then remove it for good
 #   pm-screen.sh run    stop MPC and draw the Manager until EXIT. First run (the display add-in is not in MPC's preload, addin/install.sh is
 #                       in this MPC's part of the folder, and the user has not said NOT NOW since the boot): first a card asks to install it; on OK it runs
 #                       addin/install.sh -y -n, on a Gen2 also the Addin Restore patch if not installed (else the add-in is lost at the next
@@ -50,7 +51,7 @@ internal_copy() {
     echo "$D" > "$H/drive.dir"
 }
 # the Manager's own scripts stop and start MPC themselves (src/manager.c: apply.sh, patch-run.sh)
-applying() { [ -n "${PM_NO_APPLY_CHECK:-}" ] && return 1; grep -qsE 'openmpc-pm/(apply|patch-run)\.sh' /proc/[0-9]*/cmdline; }
+applying() { [ -n "${PM_NO_APPLY_CHECK:-}" ] && return 1; grep -qsE "${PM_APPLY_PAT:-openmpc-pm/(apply|patch-run)\.sh}" /proc/[0-9]*/cmdline; }
 
 # Does the running MPC have the display swap? The shim writes MPC's pid to <dir>/swap when it is set up (after MPC's first screen commit);
 # a file from an earlier run names another pid.
@@ -92,7 +93,22 @@ restore)   # the add-in's start script, after it put this app in place (addin/pm
     ;;
 swap)
     : > "$P/open" || exit 1
-    while [ -e "$P/open" ]; do sleep 1; touch -c "$P/open" 2>/dev/null; done   # -c: never made again once EXIT took it away
+    # The page belongs to the MPC it was opened over (the pid in <dir>/swap). If something else restarts that MPC, the loop ends, else the new
+    # one would come up with the page still over it. The Manager's own APPLY or patch restarts MPC too: then the loop waits for the new
+    # MPC's shim and stays on it (not for ever: the APPLY may have taken the add-in out).
+    pid=''; read -r pid < "$P/swap" 2>/dev/null
+    ours=''; waited=0
+    while [ -e "$P/open" ]; do
+        sleep 1
+        if [ -n "$pid" ] && [ ! -d "/proc/$pid" ]; then
+            new=''; read -r new < "$P/swap" 2>/dev/null
+            if applying; then ours=1; waited=0; else waited=$((waited + 1)); fi
+            if [ -n "$ours" ] && [ -n "$new" ] && [ -d "/proc/$new" ]; then pid=$new; ours=''; waited=0
+            elif [ -z "$ours" ] || [ "$waited" -ge "${PM_SHIM_WAIT:-120}" ]; then log "MPC was restarted: the page is closed"; break
+            fi
+        fi
+        touch -c "$P/open" 2>/dev/null   # -c: never made again once EXIT took it away
+    done
     rm -f "$P/open"
     ;;
 run)

@@ -154,7 +154,7 @@ typedef struct {   /* PATCHES: one entry of patches.json (a change to MPC itself
     char state[20], reason[100];
 } patch_t;
 typedef struct { char name[96], info[200], state[200], path[200]; int bar, vis, usable, dflt, pick, cand; } locrow_t;
-typedef struct { char id[40], title[72], author[48], version[24], summary[300], docs[200], dl[300], sha[68], folder[48], minos[16], conf[160], script[48], works[160]; int tool; } app_t;   /* a listed app (Apps shelf) or controller script (Controllers shelf); tool: the Manager can install it */   /* LOCATIONS: one drive */
+typedef struct { char id[40], title[72], author[48], version[24], summary[300], docs[200], dl[300], sha[68], folder[48], minos[16], conf[160], script[48], works[160]; int tool, downloads; } app_t;   /* a listed app (Apps shelf) or controller script (Controllers shelf); tool: the Manager can install it */   /* LOCATIONS: one drive */
 #define APP_MAX 32   /* entries read from each of the two shelves (launcher apps, controller scripts) */
 #define FSET 256   /* a filter's picks: names with '\n' between them */
 static const char *set_find(const char *set, const char *v) {   /* v's place among the picks, or NULL */
@@ -1360,7 +1360,7 @@ static void patches_load(mgr_t *m) {   /* the worker, on each refresh; nothing c
 }
 /* The MPC apps (Live OS ...): device_apps.json {"systems": [{id, device, title, summary, author, version, docs, ...}]}. Only the fields the
  * Apps shelf shows are kept, and only apps for an MPC. Offline keeps the list read before. */
-typedef struct { char id[40], device[12], title[72], author[48], version[24], summary[300], docs[200], kind[12], dl[300], sha[68], itype[12], folder[48], minos[16], conf[160], script[48], works[160]; int ctl; } appin_t;
+typedef struct { char id[40], device[12], title[72], author[48], version[24], summary[300], docs[200], kind[12], dl[300], sha[68], itype[12], folder[48], minos[16], conf[160], script[48], works[160]; int ctl, downloads; } appin_t;
 static int ap_plain_id(const char *s);
 static const char *ap_dl(const char *key, const char *v, void *ud) {   /* "download": {url, sha256} */
     appin_t *x = ud;
@@ -1404,6 +1404,7 @@ static const char *ap_member(const char *key, const char *v, void *ud) {
         if (!strcmp(key, "docs")) return jstr(v, x->docs, sizeof x->docs);
         if (!strcmp(key, "kind")) return jstr(v, x->kind, sizeof x->kind);
     }
+    if (!strcmp(key, "downloads") && *v >= '0' && *v <= '9') { x->downloads = atoi(v); return NULL; }   /* the site counts them (app_counts.py) */
     if (*v == '[' && x->ctl && !strcmp(key, "works_with")) {   /* the controllers it is for: "A, B" */
         const char *q = ws(v + 1);
         size_t k = 0;
@@ -1490,6 +1491,7 @@ static void shelf_load(mgr_t *m, int ctl) {   /* the Apps shelf (device_apps.jso
             snprintf(d->script, sizeof d->script, "%s", tmp[i].script);
         }
         snprintf(d->works, sizeof d->works, "%s", tmp[i].works);
+        d->downloads = tmp[i].downloads;
     }
     int *cnt = ctl ? &m->nctl : &m->napp;
     if (*cnt != l.n) m->rev++;
@@ -6290,6 +6292,9 @@ static void nview_fill(mgr_t *m, nview_t *v) {
                 app_card_field(m, ref, "ver", r->ver, sizeof r->ver);
                 r->state = tool_state(m, ref);
                 r->app = 1;
+                r->downloads = a->downloads;
+                const struct count *c = count_of(m, a->id);
+                if (c) { r->likes = c->likes; r->works = c->works; }
             } else {
                 const pkg_t *p = &m->pkg[idx[k]];
                 snprintf(r->id, sizeof r->id, "%s", p->id);

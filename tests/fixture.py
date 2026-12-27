@@ -206,7 +206,7 @@ wu, ws_ = tzip("tool-wrong.zip", [("other/launcher.json", "{}\n")])
 nu, _ = tzip("tool-nosha.zip", [("tool-nosha/launcher.json", "{}\n")])
 hu, hs = tzip("tool-http.zip", [("tool-http/launcher.json", "{}\n")])
 cu, cs = tzip("tool-conf.zip", [("tool-conf/launcher.json", "{}\n")])
-json.dump({"schema": 1, "systems": [tool("tl-good", "tool-good", "1.2.0", gu, gs), tool("tl-evil", "tool-evil", "1.0.0", eu, es), tool("tl-wrong", "tool-wrong", "1.0.0", wu, ws_),
+json.dump({"schema": 1, "systems": [dict(tool("tl-good", "tool-good", "1.2.0", gu, gs), downloads=41), tool("tl-evil", "tool-evil", "1.0.0", eu, es), tool("tl-wrong", "tool-wrong", "1.0.0", wu, ws_),
                                     tool("tl-badsha", "tool-nosha", "1.0.0", nu, "00" * 32), tool("tl-conf", "tool-conf", "1.0.0", cu, cs, ["fx-old-addin"]), tool("tl-http", "tool-http", "1.0.0", "http://example.invalid/x.zip", hs)]},
           open(os.path.join(out, "device_tools.json"), "w"), indent=1)
 # controllers.json (tests/tools_engine_test.c): a good script, one without its .lua, one without a .ini, one that climbs out, one with a wrong sha256

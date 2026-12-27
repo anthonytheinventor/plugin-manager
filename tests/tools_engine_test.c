@@ -27,6 +27,8 @@ int main(void) {
     setenv("PM_LAUNCHERS", L, 1);
     setenv("PM_DEVICES", C, 1);
     setenv("PM_TILES_RAM", "1", 1);
+    system("echo '{\"counts\":{\"tl-good\":{\"likes\":3,\"working\":2}}}' > /tmp/pm-ctl-counts.json");   /* the signals service, for an app */
+    setenv("PM_COUNTS_URL", "file:///tmp/pm-ctl-counts.json", 1);
     M = mgr_create(NULL);
     CHECK(M != NULL, "engine");
     if (!M) return 1;
@@ -135,6 +137,7 @@ int main(void) {
     mgr_set_param(M, "nv_kind5", "1"); mgr_set_param(M, "nv_kind5", "0");
     nview_fill(M, &sn);
     CHECK(sn.nrow == 1 && !strcmp(sn.row[0].name, "tl-good title") && sn.row[0].state == S_INSTALLED, "Apps: the installed one (%d rows, %s)", sn.nrow, sn.row[0].name);
+    CHECK(sn.row[0].downloads == 41 && sn.row[0].likes == 3 && sn.row[0].works == 2, "with its downloads, likes and Works for me (%d %d %d)", sn.row[0].downloads, sn.row[0].likes, sn.row[0].works);
     mgr_set_param(M, "tab", "2");
     nview_fill(M, &sn);
     CHECK(sn.nrow == 0 && sn.updates == 0, "no update waiting: UPDATES is empty (%d, %d)", sn.nrow, sn.updates);

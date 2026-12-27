@@ -19,6 +19,8 @@ The list for the next revision. Add fixes and changes here as they come up; `HAN
 ### Changes
 - [x] **Filters: pick more than one** in a row (asked for after trying 3.0.1 on the Live III, 2026-12-26).
   - Done for Style, Tag and Developer on `feature/3.0.2` (suite run); Type, Sort, Source and A-Z stay single. Tried by the user on a Live III (3.11.0.12), 2026-12-27: updated from inside a test copy of 3.0.1 (update list and zip read from the device), multi-select works.
+- [ ] **Downloads, likes and Works for me on Apps and Controllers cards** (asked 2026-12-27). Manager side on `feature/3.0.2`; needs the signals
+  service and the website changes (`feature/app-signals` in `open-mpc.github.io` and `mpc-vst-plugins`) published first. Host tests only.
 
 ### Seen, no fix planned
 - Launcher tile would not start on the Live III with a large project loaded: MPC's forked child was killed ("inadequate hugepage pool") before the tile's script ran. Restarting MPC cleared it. Cause of the memory use not found; affects any launcher tile.

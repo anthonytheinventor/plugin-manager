@@ -16,6 +16,7 @@ The list for the next revision. Add fixes and changes here as they come up; `HAN
   - Done for Style, Tag and Developer on `feature/3.0.2` (suite run); Type, Sort, Source and A-Z stay single. Tried by the user on a Live III (3.11.0.12), 2026-12-27: updated from inside a test copy of 3.0.1 (update list and zip read from the device), multi-select works.
 - [x] **Downloads, likes and Works for me on Apps and Controllers cards** (asked 2026-12-27). The signals service and website changes were
   published 2026-12-27. Manager side checked by the user on a Live III the same day.
+- [x] **Controller scripts with a helper** (mpc-vst-plugins#1996, `catalog-devices.json`): host tests only; try one on a device before a release.
 
 ### Seen, no fix planned
 - Force on 3.11: screen blanks about 10 s, then back to MPC: dropped by the maintainer, 2026-12-27.

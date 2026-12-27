@@ -2,7 +2,14 @@
 
 **State:** 3.0.0 is out; see the first section below. Older sections are history.
 
-## 2026-12-26: 3.0.1 (read this first; what is next is in `ROADMAP.md`)
+## 2026-12-27: controller scripts with a helper (branch, not released; what is next is in `ROADMAP.md`)
+- Controller scripts that come with a program or a native library (`"layout": "devices"`, mpc-vst-plugins#2118) are on the Controllers shelf:
+  installed, updated and removed. DESIGN.md, "Controller scripts with a helper". Host tests: section `devaddins`. Not run on a device or in the emulator.
+- `TOOLS_REF` moved to a mpc-vst-plugins commit with `tools/release_devices.py`, which the fixture packages its test scripts with.
+- The section is a file of its own, `tests/devaddins.sh`: the script in `tests/run.sh` is one argument of `docker run`, which Linux limits to
+  128 KB, and it is close to that.
+
+## 2026-12-26: 3.0.1
 - USB stick / SD card install fixed (`pm-screen.sh` copies the app to `/data/openmpc-pm-app`), 2048 installed plugins, filter screen as pill rows,
   new closed-source warning. On a Live III: the USB fault was reproduced with 3.0.0 and the fixed build opened from the same stick, and the filter
   screen was tried. Not run on a Gen1 MPC or a Force on 3.11 (one Force user reports a blank screen; open).

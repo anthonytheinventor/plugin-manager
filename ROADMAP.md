@@ -8,8 +8,9 @@ The list for the next revision. Add fixes and changes here as they come up; `HAN
 - [ ] **Force on 3.11: screen blanks about 10 s, then back to MPC** (user report, 2026-12-26; also only 1 of ~15 external plugins shown after
   3.10 to 3.11 and a preferences reset). Looks like the full-screen mode stops MPC and the splash does not draw. Not the `noexec` fault. Not
   reproduced yet: a test Force is on 3.11 since 2026-12-27.
-- [ ] **The Manager stays on screen after something else restarts MPC** (seen on a Live III, 2026-12-26). `pm-screen.sh swap` runs outside `acvs`
-  and its open gate file survives. End the swap when MPC's process changes; check the Manager's own APPLY still comes back.
+- [x] **The Manager stays on screen after something else restarts MPC** (seen on a Live III, 2026-12-26). Fixed on `feature/3.0.2`: the swap
+  loop ends when its MPC is gone, unless the Manager's own APPLY or patch script is at work. Checked by the user on a Live III, 2026-12-27:
+  closed after an outside restart, came back after APPLY.
 - [ ] **Unchecked: the old Manager's add-in upgrade on a Gen1 MPC.** `pm-shim-start.sh` and `internal_root()` do not look in
   `/media/az01-internal`, where Gen1 MPCs keep internal storage. From reading the code only.
 - [ ] **SynthyBoy offers an update that never clears** (user report, 2026-12-26, 384 plugin folders). The catalog and the 0.5.1 downloads agree on

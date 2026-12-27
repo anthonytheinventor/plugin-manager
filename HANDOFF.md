@@ -1,13 +1,24 @@
 # Handoff: Open MPC Plugin Manager G2 (2026-10-29)
 
-**State:** 3.0.0 is out; see the first section below. Older sections are history.
+**State:** 3.0.2 is out; see the first section below. Older sections are history.
 
-## 2026-12-27: controller scripts with a helper (branch, not released; what is next is in `ROADMAP.md`)
+## 2026-12-27: controller scripts with a helper (merged, not released)
 - Controller scripts that come with a program or a native library (`"layout": "devices"`, mpc-vst-plugins#2118) are on the Controllers shelf:
   installed, updated and removed. DESIGN.md, "Controller scripts with a helper". Host tests: section `devaddins`. Not run on a device or in the emulator.
 - `TOOLS_REF` moved to a mpc-vst-plugins commit with `tools/release_devices.py`, which the fixture packages its test scripts with.
 - The section is a file of its own, `tests/devaddins.sh`: the script in `tests/run.sh` is one argument of `docker run`, which Linux limits to
   128 KB, and it is close to that.
+
+## 2026-12-27: 3.0.2 is released (read this first; what is next is in `ROADMAP.md`)
+- **Released:** `plugin-manager-app-v3.0.2`, marked Latest (PR #120). Listed on the site (mpc-vst-plugins#2146). Notes: `docs/RELEASE_NOTES_3.0.2.md`.
+- **In it:** several Styles, Tags and Developers at once in the filters; downloads, likes and Works for me on Apps and Controllers; the page
+  closes when something else restarts MPC.
+- **Behind it:** the signals service takes apps and controller scripts (`open-mpc.github.io/worker`, deployed 2026-12-27); the site counts
+  their downloads (mpc-vst-plugins#2141) and makes their thumbnails (#2143). No controller script has a picture yet.
+- **Tested:** 15 host test sections; each change on a Live III (3.11.0.12) from local builds; the maintainer reports the release tested. Not
+  run on a Force or Gen1 MPC.
+- **Open:** the site's 2026-12-27 build lost 304 pictures to a busy GitHub server (mpc-vst-plugins#2163); Manager thumbnails come from the
+  same build.
 
 ## 2026-12-26: 3.0.1
 - USB stick / SD card install fixed (`pm-screen.sh` copies the app to `/data/openmpc-pm-app`), 2048 installed plugins, filter screen as pill rows,
